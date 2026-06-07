@@ -1,0 +1,105 @@
+name: Build and Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      full_installer:
+        description: 'Build full installer with pre-built venv cache'
+        type: boolean
+        default: false
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - run: npm ci
+
+      - name: Write install stamp
+        run: node scripts/write-build-stamp.cjs
+        env:
+          HERMES_STAMP_COMMIT: ${{ github.sha }}
+          HERMES_STAMP_BRANCH: ${{ github.ref_name }}
+
+      - name: Prepare bootstrap cache (full installer)
+        if: ${{ inputs.full_installer }}
+        run: node scripts/prepare-bootstrap-cache.cjs
+        env:
+          HERMES_AGENT_COMMIT: ${{ github.sha }}
+
+      - name: Build NSIS installer
+        run: npm run dist:win:nsis
+
+      - name: Upload NSIS installer
+        uses: softprops/action-gh-release@v1
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: release/Hermes-*.exe
+
+      - name: Upload MSI installer
+        uses: softprops/action-gh-release@v1
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: release/Hermes-*.msi
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - run: npm ci
+
+      - name: Write install stamp
+        run: node scripts/write-build-stamp.cjs
+        env:
+          HERMES_STAMP_COMMIT: ${{ github.sha }}
+          HERMES_STAMP_BRANCH: ${{ github.ref_name }}
+
+      - name: Build DMG
+        run: npm run dist:mac:dmg
+
+      - name: Upload DMG
+        uses: softprops/action-gh-release@v1
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: release/Hermes-*.dmg
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - run: npm ci
+
+      - name: Write install stamp
+        run: node scripts/write-build-stamp.cjs
+        env:
+          HERMES_STAMP_COMMIT: ${{ github.sha }}
+          HERMES_STAMP_BRANCH: ${{ github.ref_name }}
+
+      - name: Build AppImage
+        run: npm run dist:linux
+
+      - name: Upload AppImage
+        uses: softprops/action-gh-release@v1
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: |
+            release/Hermes-*.AppImage
+            release/Hermes-*.deb
+            release/Hermes-*.rpm

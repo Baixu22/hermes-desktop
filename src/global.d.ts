@@ -131,7 +131,7 @@ export interface DesktopUpdateApplyResult {
   hermesRoot?: string
 }
 
-export type DesktopUpdateStage = 'idle' | 'prepare' | 'fetch' | 'pull' | 'pydeps' | 'restart' | 'manual' | 'error'
+export type DesktopUpdateStage = 'idle' | 'prepare' | 'fetch' | 'pull' | 'pydeps' | 'done' | 'restart' | 'manual' | 'error'
 
 export interface DesktopUpdateProgress {
   stage: DesktopUpdateStage

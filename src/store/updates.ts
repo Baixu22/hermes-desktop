@@ -132,7 +132,7 @@ export function maybeNotifyUpdateAvailable(status: DesktopUpdateStatus | null) {
     durationMs: 0,
     id: UPDATE_TOAST_ID,
     kind: 'info',
-    message: `${behind} new change${behind === 1 ? '' : 's'} available.`,
+    message: `${behind} 个新变动可用。`,
     onDismiss: () => snoozeUpdateToast(),
     title: i18n.t('updates.ready')
   })
@@ -257,7 +257,7 @@ export async function applyUpdates(opts: DesktopUpdateApplyOptions = {}): Promis
 function ingestProgress(payload: DesktopUpdateProgress): void {
   const current = $updateApply.get()
   const log = [...current.log, { stage: payload.stage, message: payload.message, at: payload.at }].slice(-50)
-  const terminal = payload.stage === 'error' || payload.stage === 'restart' || payload.stage === 'manual'
+  const terminal = payload.stage === 'error' || payload.stage === 'restart' || payload.stage === 'manual' || payload.stage === 'done'
 
   $updateApply.set({
     applying: !terminal,
@@ -265,8 +265,8 @@ function ingestProgress(payload: DesktopUpdateProgress): void {
     message: payload.message,
     percent: payload.percent,
     error: payload.error,
-    // 'manual' carries the command to run in its message field.
-    command: payload.stage === 'manual' ? payload.message : current.command,
+    // 'manual' and 'done' carry the command/message in their message field.
+    command: (payload.stage === 'manual' || payload.stage === 'done') ? payload.message : current.command,
     log
   })
 }

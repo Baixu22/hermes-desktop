@@ -346,13 +346,12 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
         {/* Header -- always visible, never scrolls */}
         <div className="flex-shrink-0 p-8 pb-4">
           <h2 className="text-2xl font-semibold tracking-tight">
-            {failed ? 'Installation failed' : state.active ? 'Setting up Hermes Agent' : 'Finishing up'}
+            {failed ? t('installOverlay.failedTitle') : state.active ? t('installOverlay.settingUpTitle') : t('installOverlay.finishingTitle')}
           </h2>
           <p className="mt-1.5 text-sm text-muted-foreground">
             {failed
-              ? 'One of the install steps failed. On Windows, this can happen if another Hermes CLI or desktop instance is running. Stop any running Hermes instances, then retry. Check the details below or the desktop log for the full transcript.'
-              : 'This is a one-time setup. The Hermes installer is downloading dependencies and configuring your machine. ' +
-                'Subsequent launches will skip this step.'}
+              ? t('installOverlay.failedDescription')
+              : t('installOverlay.settingUpDescription')}
           </p>
         </div>
 
@@ -380,7 +379,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
           {totalCount === 0 && state.active && (
             <div className="mb-4 flex items-center gap-2 rounded-md border border-dashed bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
               <Loader2 className="h-4 w-4 animate-spin" />
-              <span>Fetching installer manifest...</span>
+              <span>{t('installOverlay.fetchingManifest')}</span>
             </div>
           )}
 
@@ -388,7 +387,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
             <div className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm">
               <div className="mb-1 flex items-center gap-1.5 font-medium text-destructive">
                 <AlertTriangle className="h-4 w-4" />
-                <span>Error</span>
+                <span>{t('installOverlay.errorLabel')}</span>
               </div>
               <p className="whitespace-pre-wrap break-words text-foreground/90">{state.error}</p>
             </div>
@@ -429,7 +428,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
                 )}
               >
                 {state.log.length === 0 ? (
-                  <div className="text-muted-foreground">No output yet.</div>
+                  <div className="text-muted-foreground">{t('installOverlay.noOutput')}</div>
                 ) : (
                   <>
                     {state.log.map((entry, i) => (
@@ -468,7 +467,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
                 variant="ghost"
               >
                 {cancelling ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                {cancelling ? 'Cancelling...' : 'Cancel install'}
+                {cancelling ? t('installOverlay.cancelling') : t('installOverlay.cancelInstall')}
               </Button>
             </div>
           </div>
@@ -479,7 +478,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
           <div className="flex-shrink-0 border-t bg-card p-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs text-muted-foreground">
-                Full transcript saved to{' '}
+                {t('installOverlay.transcriptSavedTo')}{' '}
                 <code className="rounded bg-muted/50 px-1 py-0.5 font-mono">%LOCALAPPDATA%\hermes\logs\</code>
               </span>
               <div className="flex gap-2">

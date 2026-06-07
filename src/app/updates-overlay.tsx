@@ -8,7 +8,7 @@ import { ErrorState } from '@/components/ui/error-state'
 import type { DesktopUpdateCommit, DesktopUpdateStage, DesktopUpdateStatus } from '@/global'
 import i18n from '@/i18n/config'
 import { buildCommitChangelog, type CommitGroup } from '@/lib/commit-changelog'
-import { AlertCircle, Check, CheckCircle2, Copy, Loader2, Sparkles, Terminal } from '@/lib/icons'
+import { AlertCircle, Check, CheckCircle2, Copy, Loader2, RefreshCw, Sparkles, Terminal } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import {
   $updateApply,
@@ -55,14 +55,16 @@ export function UpdatesOverlay() {
 
   const behind = status?.behind ?? 0
 
-  const phase: 'idle' | 'applying' | 'manual' | 'error' =
+  const phase: 'idle' | 'applying' | 'done' | 'manual' | 'error' =
     apply.stage === 'manual'
       ? 'manual'
-      : apply.applying || apply.stage === 'restart'
-        ? 'applying'
-        : apply.stage === 'error'
-          ? 'error'
-          : 'idle'
+      : apply.stage === 'done'
+        ? 'done'
+        : apply.applying || apply.stage === 'restart'
+          ? 'applying'
+          : apply.stage === 'error'
+            ? 'error'
+            : 'idle'
 
   const handleClose = (next: boolean) => {
     if (phase === 'applying') {
@@ -71,7 +73,7 @@ export function UpdatesOverlay() {
 
     setUpdateOverlayOpen(next)
 
-    if (!next && (apply.stage === 'error' || apply.stage === 'restart' || apply.stage === 'manual')) {
+    if (!next && (apply.stage === 'error' || apply.stage === 'restart' || apply.stage === 'manual' || apply.stage === 'done')) {
       resetUpdateApplyState()
     }
   }
@@ -87,6 +89,8 @@ export function UpdatesOverlay() {
         showCloseButton={phase !== 'applying'}
       >
         {phase === 'applying' && <ApplyingView apply={apply} />}
+
+        {phase === 'done' && <DoneView apply={apply} onDone={() => handleClose(false)} />}
 
         {phase === 'manual' && (
           <ManualView command={apply.command ?? 'hermes update'} onDone={() => handleClose(false)} />
@@ -331,6 +335,43 @@ function ApplyingView({ apply }: { apply: UpdateApplyState }) {
       </div>
 
       <p className="text-center text-xs text-muted-foreground">{t('updates.applyRestart')}</p>
+    </div>
+  )
+}
+
+function DoneView({ apply, onDone }: { apply: UpdateApplyState; onDone: () => void }) {
+  return (
+    <div className="grid gap-5 px-6 pb-6 pt-7 pr-8">
+      <div className="flex flex-col items-center gap-3 text-center">
+        <span className="flex size-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400">
+          <CheckCircle2 className="size-8" />
+        </span>
+
+        <DialogTitle className="text-center text-xl">{t('updates.ready')}</DialogTitle>
+        <DialogDescription className="text-center text-sm">
+          {apply.message || t('updates.doneBody')}
+        </DialogDescription>
+      </div>
+
+      <div className="grid gap-2">
+        <Button
+          className="font-semibold"
+          onClick={() => {
+            window.location.reload()
+          }}
+          size="lg"
+        >
+          <RefreshCw className="size-4" />
+          {t('updates.restartNow')}
+        </Button>
+        <button
+          className="text-center text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+          onClick={onDone}
+          type="button"
+        >
+          {t('updates.maybeLater')}
+        </button>
+      </div>
     </div>
   )
 }

@@ -1233,6 +1233,8 @@
       "applyFailedBody": "别担心，没有数据丢失。可以现在重试。",
       "applyingHint": "Hermes 更新器会在独立窗口中运行，完成后自动重启 Hermes。",
       "applyRestart": "Hermes 将关闭以应用更新。",
+      "restartNow": "立即重启",
+      "doneBody": "更新已完成。重启 Hermes 以加载新版本。",
       "moreChanges": "+ {{count}} 项变更",
       "moreChangesPlural": "+ {{count}} 项变更",
       "moreChangesIncluded": "，还包含 + {{count}} 项变更。",
@@ -1249,6 +1251,7 @@
         "pull": "即将完成…",
         "pydeps": "正在收尾…",
         "restart": "正在重启 Hermes…",
+        "done": "更新完成",
         "manual": "在终端中更新",
         "error": "更新已暂停"
       },

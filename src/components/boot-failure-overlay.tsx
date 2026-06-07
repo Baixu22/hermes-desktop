@@ -87,23 +87,23 @@ export function BootFailureOverlay() {
             <div className="flex flex-wrap gap-2">
               <Button disabled={Boolean(busy)} onClick={() => void retry()}>
                 {busy === 'retry' ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
-                Retry
+                {t('bootFailure.retry')}
               </Button>
               <Button disabled={Boolean(busy)} onClick={() => void repair()} variant="outline">
                 {busy === 'repair' ? <Loader2 className="size-4 animate-spin" /> : <Wrench className="size-4" />}
-                Repair install
+                {t('bootFailure.repair')}
               </Button>
               <Button disabled={Boolean(busy)} onClick={() => void switchToLocalGateway()} variant="outline">
                 {busy === 'local' ? <Loader2 className="size-4 animate-spin" /> : null}
-                Use local gateway
+                {t('bootFailure.useLocalGateway')}
               </Button>
               <Button onClick={openLogs} variant="ghost">
                 <FileText className="size-4" />
-                Open logs
+                {t('bootFailure.openLogs')}
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Repair re-runs the installer and can take a few minutes on a fresh machine.
+              {t('bootFailure.repairHint')}
             </p>
           </div>
 

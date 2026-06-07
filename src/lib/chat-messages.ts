@@ -397,8 +397,13 @@ function toolResult(
   prevArgs?: unknown
 ): Record<string, unknown> {
   const parsedResult = parseMaybeJsonObject(payload?.result)
+  // Preserve data accumulated across prior progress events — the completion
+  // payload may only carry a summary field, so we merge previous result data
+  // before applying the completion fields on top.
+  const prev = recordFromUnknown(prevResult) || {}
 
   return {
+    ...prev,
     ...parsedResult,
     ...(payload?.inline_diff ? { inline_diff: payload.inline_diff } : {}),
     ...(payload?.summary ? { summary: payload.summary } : {}),
